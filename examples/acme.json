@@ -1,0 +1,11 @@
+{
+  "customerId": "acme-demo",
+  "sourceApiUrl": "https://orders.acme.example.invalid/api",
+  "destinationApiUrl": "https://erp.acme.example.invalid/api",
+  "pollingIntervalSeconds": 45,
+  "orderStatusMapping": {
+    "received": "awaiting_fulfillment",
+    "dispatched": "in_transit",
+    "cancelled": "voided"
+  }
+}

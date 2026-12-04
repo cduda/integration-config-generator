@@ -1,0 +1,23 @@
+{
+  "format": "fictional-integration-workflow/v1",
+  "workflow": {
+    "customerId": "template-customer",
+    "connections": {
+      "source": {
+        "baseUrl": "https://source.example.invalid/api"
+      },
+      "destination": {
+        "baseUrl": "https://destination.example.invalid/api"
+      }
+    },
+    "schedule": {
+      "pollingIntervalSeconds": 60
+    },
+    "mappings": {
+      "orderStatus": {
+        "received": "pending",
+        "dispatched": "shipped"
+      }
+    }
+  }
+}

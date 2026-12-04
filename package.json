@@ -1,0 +1,17 @@
+{
+  "name": "integration-config-generator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Generate customer-specific workflow JSON from a shared template.",
+  "type": "commonjs",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test dist/test/*.test.js",
+    "example:acme": "npm run build && node dist/src/cli.js --config examples/acme.json --output generated/acme.workflow.json",
+    "example:contoso": "npm run build && node dist/src/cli.js --config examples/contoso.json --output generated/contoso.workflow.json"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  }
+}

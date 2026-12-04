@@ -1,0 +1,47 @@
+# Integration Configuration Generator
+
+A small TypeScript CLI that turns one provider-owned workflow template into a separate workflow file for each customer. It demonstrates a common integration problem: keep the integration flow consistent while varying customer endpoints, polling cadence, and status terminology. All names, domains, and workflow fields are fictional.
+
+## Install and run
+
+Requires Node.js 20 or newer.
+
+```sh
+npm install
+npm test
+npm run build
+npm run example:acme
+npm run example:contoso
+```
+
+Each example writes to `generated/`. To generate another workflow:
+
+```sh
+node dist/src/cli.js --config examples/acme.json --output generated/acme.workflow.json
+```
+
+The CLI refuses an existing output. Add `--force` to replace it intentionally. The input template is `templates/default-workflow.json`; generated workflows are JSON and contain no credentials. The tool makes no network requests.
+
+## Example
+
+Customer input (`examples/acme.json`):
+
+```json
+{
+  "customerId": "acme-demo",
+  "sourceApiUrl": "https://orders.acme.example.invalid/api",
+  "destinationApiUrl": "https://erp.acme.example.invalid/api",
+  "pollingIntervalSeconds": 45,
+  "orderStatusMapping": { "received": "awaiting_fulfillment", "dispatched": "in_transit", "cancelled": "voided" }
+}
+```
+
+The generated `workflow` section contains that customer ID, both URLs, the 45-second interval, and the supplied status mapping. The template's fictional format is `fictional-integration-workflow/v1`.
+
+## Design and limits
+
+Configuration is validated at the CLI boundary; generation clones and updates the parsed JSON structure rather than substituting text. URLs must use HTTP(S), polling must be a positive integer, and status mappings must be a non-empty string-to-string object. This is a local file generator only: it does not validate API availability, authenticate, call endpoints, or model a real integration platform. Output is written as readable JSON.
+
+## AI-assisted development
+
+AI assistance was used to draft the initial project structure, implementation, tests, and this documentation. The code and example behaviors were checked in this repository; the project author should review the implementation and update this note to describe any personal review or changes accurately before publishing. The shipped CLI does not use AI or an LLM.

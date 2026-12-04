@@ -1,0 +1,11 @@
+{
+  "customerId": "contoso-demo",
+  "sourceApiUrl": "https://shop.contoso.example.invalid/v2",
+  "destinationApiUrl": "https://warehouse.contoso.example.invalid/integration",
+  "pollingIntervalSeconds": 120,
+  "orderStatusMapping": {
+    "received": "new",
+    "dispatched": "sent",
+    "cancelled": "cancelled"
+  }
+}
