@@ -1,10 +1,14 @@
 # Integration Configuration Generator
 
+## AI-assisted development
+
+I’m trying out omp as an AI-assisted development tool while building this repository. It helped draft the project structure, implementation, tests, and documentation. I checked the result by running the test suite and both example commands. The CLI itself does not use AI or an LLM.
+
 A small TypeScript CLI that turns one provider-owned workflow template into a separate workflow file for each customer. It demonstrates a common integration problem: keep the integration flow consistent while varying customer endpoints, polling cadence, and status terminology. All names, domains, and workflow fields are fictional.
 
 ## Install and run
 
-Requires Node.js 20 or newer.
+Requires Node.js 22.23.1 or newer (`.nvmrc` selects 22.23.1). If you use nvm, run `nvm use` before installing dependencies.
 
 ```sh
 npm install
@@ -42,6 +46,3 @@ The generated `workflow` section contains that customer ID, both URLs, the 45-se
 
 Configuration is validated at the CLI boundary; generation clones and updates the parsed JSON structure rather than substituting text. URLs must use HTTP(S), polling must be a positive integer, and status mappings must be a non-empty string-to-string object. This is a local file generator only: it does not validate API availability, authenticate, call endpoints, or model a real integration platform. Output is written as readable JSON.
 
-## AI-assisted development
-
-AI assistance was used to draft the initial project structure, implementation, tests, and this documentation. The code and example behaviors were checked in this repository; the project author should review the implementation and update this note to describe any personal review or changes accurately before publishing. The shipped CLI does not use AI or an LLM.
