@@ -18,6 +18,10 @@ npm run example:acme
 npm run example:contoso
 ```
 
+## Testing
+
+Tests are written in TypeScript and run with Jest. `npm test` builds the project, then runs the Jest suite in `test/`; `npm run build` can be used on its own to type-check and compile the project.
+
 Each example writes to `generated/`. To generate another workflow:
 
 ```sh
