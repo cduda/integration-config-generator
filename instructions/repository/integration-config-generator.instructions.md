@@ -10,4 +10,4 @@ applyTo: "src/**/*.ts, test/**/*.ts, templates/**/*.json, examples/**/*.json"
 - Treat templates and customer configuration as data. Validate input structure and supported values before generation; update existing examples and tests when changing the configuration contract.
 - Preserve the CLI's safe output behavior: do not overwrite an existing output unless the caller explicitly opts in with `--force`.
 - Keep examples fictional and credential-free. Do not add real customer endpoints, secrets, or credentials.
-- Follow the package scripts and current Node.js test runner; Jest is not currently configured in this repository.
+- Follow the package scripts and use Jest for tests; `npm test` builds the project and runs the suite.

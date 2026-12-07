@@ -1,8 +1,7 @@
-import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import test from "node:test";
+import { expect, test } from "@jest/globals";
 import { createWorkflow, validateConfiguration, writeWorkflowFile } from "../src/generator";
 
 const validConfiguration = {
@@ -28,35 +27,34 @@ const template = {
 
 test("creates a customer workflow without mutating its template", () => {
   const workflow = createWorkflow(template, validateConfiguration(validConfiguration)) as typeof template;
-  assert.equal(workflow.workflow.customerId, "acme-demo");
-  assert.equal(workflow.workflow.connections.source.baseUrl, validConfiguration.sourceApiUrl);
-  assert.equal(workflow.workflow.connections.destination.baseUrl, validConfiguration.destinationApiUrl);
-  assert.equal(workflow.workflow.schedule.pollingIntervalSeconds, 45);
-  assert.deepEqual(workflow.workflow.mappings.orderStatus, validConfiguration.orderStatusMapping);
-  assert.equal(template.workflow.customerId, "template-customer");
+  expect(workflow.workflow.customerId).toBe("acme-demo");
+  expect(workflow.workflow.connections.source.baseUrl).toBe(validConfiguration.sourceApiUrl);
+  expect(workflow.workflow.connections.destination.baseUrl).toBe(validConfiguration.destinationApiUrl);
+  expect(workflow.workflow.schedule.pollingIntervalSeconds).toBe(45);
+  expect(workflow.workflow.mappings.orderStatus).toEqual(validConfiguration.orderStatusMapping);
+  expect(template.workflow.customerId).toBe("template-customer");
 });
 
 test("reports invalid configuration fields", () => {
-  assert.throws(
-    () => validateConfiguration({ ...validConfiguration, pollingIntervalSeconds: 0 }),
-    /pollingIntervalSeconds must be a positive integer/
-  );
-  assert.throws(
-    () => validateConfiguration({ ...validConfiguration, sourceApiUrl: "file:///tmp/data" }),
-    /sourceApiUrl must be an HTTP or HTTPS URL/
-  );
+  expect(() => validateConfiguration({ ...validConfiguration, pollingIntervalSeconds: 0 }))
+    .toThrow(/pollingIntervalSeconds must be a positive integer/);
+  expect(() => validateConfiguration({ ...validConfiguration, sourceApiUrl: "file:///tmp/data" }))
+    .toThrow(/sourceApiUrl must be an HTTP or HTTPS URL/);
 });
 
-test("refuses to overwrite an existing output unless force is set", async (context) => {
+test("refuses to overwrite an existing output unless force is set", async () => {
   const directory = await mkdtemp(join(tmpdir(), "integration-generator-"));
-  context.after(() => rm(directory, { recursive: true, force: true }));
-  const outputPath = join(directory, "customer.workflow.json");
-  await writeFile(outputPath, "keep me", "utf8");
-  const workflow = createWorkflow(template, validateConfiguration(validConfiguration));
+  try {
+    const outputPath = join(directory, "customer.workflow.json");
+    await writeFile(outputPath, "keep me", "utf8");
+    const workflow = createWorkflow(template, validateConfiguration(validConfiguration));
 
-  await assert.rejects(writeWorkflowFile(outputPath, workflow), /Output already exists/);
-  assert.equal(await readFile(outputPath, "utf8"), "keep me");
+    await expect(writeWorkflowFile(outputPath, workflow)).rejects.toThrow(/Output already exists/);
+    expect(await readFile(outputPath, "utf8")).toBe("keep me");
 
-  await writeWorkflowFile(outputPath, workflow, true);
-  assert.deepEqual(JSON.parse(await readFile(outputPath, "utf8")), workflow);
+    await writeWorkflowFile(outputPath, workflow, true);
+    expect(JSON.parse(await readFile(outputPath, "utf8"))).toEqual(workflow);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 });
