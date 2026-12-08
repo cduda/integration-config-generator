@@ -35,3 +35,55 @@ applyTo: "**/*.ts"
 ## Documentation
 - Document exported APIs when behavior, constraints, or usage are not clear from types and names. Keep comments and examples accurate.
 - Update documentation when changing user-visible behavior or setup. Do not add comments that merely restate the code.
+
+## Examples
+
+Prefer a narrow type guard for untrusted values, infer obvious local types, and distinguish missing values from valid falsy values:
+
+```typescript
+interface User {
+  id: string;
+  name: string;
+  isActive: boolean;
+}
+
+function isUser(value: unknown): value is User {
+  if (typeof value !== 'object' || value === null) return false;
+  const candidate = value as Record<string, unknown>;
+  return typeof candidate.id === 'string'
+    && typeof candidate.name === 'string'
+    && typeof candidate.isActive === 'boolean';
+}
+function displayName(user: User, fallback: string): string {
+  const name = user.name.trim();
+  return name.length > 0 ? name : fallback;
+}
+```
+
+For defaults, use nullish coalescing when only `null` and `undefined` mean “missing”; `||` also replaces valid values such as `0` and `''`:
+
+```typescript
+const pageSize = configuredPageSize ?? 25; // Preserves 0 for later validation.
+const label = configuredLabel || 'Untitled'; // Replaces an empty string too.
+```
+
+Await asynchronous work and run independent operations concurrently. Narrow caught values before using them:
+
+```typescript
+async function loadDashboard(userId: string): Promise<Dashboard> {
+  const [profile, activity] = await Promise.all([
+    fetchProfile(userId),
+    fetchRecentActivity(userId),
+  ]);
+  return { profile, activity };
+}
+
+try {
+  await saveUser(user);
+} catch (error: unknown) {
+  if (error instanceof Error) {
+    throw new Error('Unable to save user', { cause: error });
+  }
+  throw error;
+}
+```

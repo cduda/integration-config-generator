@@ -32,3 +32,35 @@ applyTo: "**/*"
 - Run the narrowest project-defined checks that cover the change after the final edit. Do not claim checks that were not run.
 - Do not broaden a change to fix unrelated pre-existing issues. Report relevant failures and their scope.
 - Keep documentation and examples consistent with actual commands, configuration, and behavior.
+
+## Examples
+
+Validate data at the boundary and use parameterized APIs rather than building commands from input:
+
+```typescript
+// Good: validate external data, then pass it as a parameter.
+function parsePageSize(value: string | null): number {
+  if (value === null || !/^\d+$/.test(value)) {
+    throw new Error('Page size must be a positive integer');
+  }
+
+  const pageSize = Number(value);
+  if (!Number.isSafeInteger(pageSize) || pageSize < 1) {
+    throw new Error('Page size must be a positive integer');
+  }
+  return pageSize;
+}
+
+const pageSize = parsePageSize(request.query.pageSize);
+const rows = await database.query(
+  'SELECT id, name FROM records WHERE owner_id = @ownerId',
+  { ownerId },
+);
+```
+
+```typescript
+// Avoid: interpolating untrusted values into a query.
+const rows = await database.query(
+  `SELECT * FROM records WHERE owner_id = '${ownerId}'`,
+);
+```

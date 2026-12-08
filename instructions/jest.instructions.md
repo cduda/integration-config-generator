@@ -26,3 +26,46 @@ Use these rules when Jest is the repository's test runner. The repository's exis
 - Follow existing test file naming, setup files, module transforms, path aliases, and coverage configuration.
 - Add tests only when requested or when the task explicitly requires coverage for a consumer-visible edge case; do not create tests that merely restate implementation details.
 - Run the narrowest relevant Jest command first, then any broader project-defined check required for the change.
+
+## Example
+
+Mock an external boundary, reset it between tests, and assert the returned value or rejected error:
+
+```typescript
+interface User {
+  id: string;
+  name: string;
+}
+
+interface UserRepository {
+  findById(id: string): Promise<User | undefined>;
+}
+
+async function getUser(repository: UserRepository, id: string): Promise<User | undefined> {
+  return repository.findById(id);
+}
+
+describe('getUser', () => {
+  const findById = jest.fn<UserRepository['findById']>();
+  const repository = { findById };
+
+  beforeEach(() => {
+    findById.mockReset();
+  });
+
+  it('returns the matching user', async () => {
+    const user = { id: 'user-123', name: 'Ada' };
+    findById.mockResolvedValueOnce(user);
+
+    await expect(getUser(repository, user.id)).resolves.toEqual(user);
+    expect(findById).toHaveBeenCalledWith(user.id);
+  });
+
+  it('propagates repository failures', async () => {
+    findById.mockRejectedValueOnce(new Error('Database unavailable'));
+
+    await expect(getUser(repository, 'user-123'))
+      .rejects.toThrow('Database unavailable');
+  });
+});
+```

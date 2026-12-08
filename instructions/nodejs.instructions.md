@@ -15,3 +15,37 @@ applyTo: "**/*.{js,cjs,mjs,ts,cts,mts}"
 - Keep process-specific behavior (signals, exit codes, console output) at the application boundary; keep reusable modules free of unnecessary process-global state.
 - Avoid logging sensitive values. Never commit credentials or generated secrets; use documented configuration mechanisms and safe example values.
 - Test observable behavior using the repository's chosen test runner. Do not change the runner or runtime requirements as a side effect of unrelated work.
+
+## Examples
+
+Prefer non-blocking filesystem APIs and keep process-specific behavior at the CLI boundary:
+
+```typescript
+import { readFile } from 'node:fs/promises';
+
+async function loadConfig(path: string): Promise<string> {
+  return readFile(path, 'utf8');
+}
+
+async function main(): Promise<void> {
+  try {
+    const config = await loadConfig(process.argv[2] ?? 'config.json');
+    await runApplication(config);
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Unknown error';
+    console.error(`Unable to run: ${message}`);
+    process.exitCode = 1;
+  }
+}
+
+void main();
+```
+
+Avoid synchronous filesystem calls in request or interactive paths:
+
+```typescript
+// Avoid in a server handler: this blocks the event loop.
+import { readFileSync } from 'node:fs';
+
+const config = readFileSync('config.json', 'utf8');
+```
